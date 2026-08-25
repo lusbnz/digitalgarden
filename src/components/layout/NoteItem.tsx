@@ -1,7 +1,7 @@
 import React from 'react';
 import type { NoteDocument } from '../../db/schema';
 import { formatRelativeTime, extractPlainText } from '../../lib/utils';
-import { FileCode, FileText, Trash2, Pin, Copy } from 'lucide-react';
+import { FileCode, FileText, Trash2, Pin, Copy, Lock } from 'lucide-react';
 
 interface NoteItemProps {
   note: NoteDocument;
@@ -27,13 +27,19 @@ export const NoteItem: React.FC<NoteItemProps> = ({
     <div
       role="button"
       tabIndex={0}
+      draggable={true}
+      onDragStart={(e) => {
+        e.dataTransfer.setData('text/plain', note.id);
+        e.dataTransfer.setData('application/json', JSON.stringify({ noteId: note.id, folderId: note.folderId }));
+        e.dataTransfer.effectAllowed = 'move';
+      }}
       onClick={() => onSelect(note.id)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           onSelect(note.id);
         }
       }}
-      className={`group relative flex flex-col px-3 py-2.5 rounded-lg text-sm transition-all duration-150 cursor-pointer select-none mb-1 ${
+      className={`group relative flex flex-col px-3 py-2 rounded-lg text-sm transition-all duration-150 cursor-grab active:cursor-grabbing select-none mb-1 ${
         isActive
           ? 'bg-[#ded7c9] text-[#1c1917] font-medium shadow-xs border border-[#cfc6b5]'
           : 'text-[#57534e] hover:bg-[#eae4d8] hover:text-[#1c1917] border border-transparent'
@@ -63,6 +69,11 @@ export const NoteItem: React.FC<NoteItemProps> = ({
           <span className="truncate text-xs sm:text-[13px] font-medium leading-snug">
             {note.title || 'Untitled Note'}
           </span>
+          {note.isLocked && (
+            <span title="Password Protected">
+              <Lock className="w-3 h-3 text-[#ad5a2d] shrink-0" />
+            </span>
+          )}
         </div>
 
         {/* Action icons */}
@@ -118,6 +129,20 @@ export const NoteItem: React.FC<NoteItemProps> = ({
           {formatRelativeTime(note.updatedAt)}
         </span>
       </div>
+
+      {/* Tag Badges */}
+      {note.tags && note.tags.length > 0 && (
+        <div className="flex items-center gap-1 mt-1.5 flex-wrap overflow-hidden">
+          {note.tags.map((tag) => (
+            <span
+              key={tag}
+              className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-[#ede7dc] text-[#78716c] group-hover:bg-[#ded7ca] group-hover:text-[#44403c] transition-colors"
+            >
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

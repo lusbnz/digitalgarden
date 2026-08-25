@@ -1,30 +1,67 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { v4 as uuidv4 } from 'uuid';
-import type { NoteDocument } from './schema';
+import type { NoteDocument, NoteRevision, FolderDocument } from './schema';
 
 class DevWikiDatabase extends Dexie {
   notes!: EntityTable<NoteDocument, 'id'>;
+  revisions!: EntityTable<NoteRevision, 'id'>;
+  folders!: EntityTable<FolderDocument, 'id'>;
 
   constructor() {
     super('DevGardenDB');
     this.version(1).stores({
       notes: 'id, title, createdAt, updatedAt',
     });
+    this.version(2).stores({
+      notes: 'id, title, createdAt, updatedAt, *tags',
+      revisions: 'id, noteId, createdAt',
+    });
+    // Version 3 adding folders table and folderId indexing on notes
+    this.version(3).stores({
+      notes: 'id, title, folderId, createdAt, updatedAt, *tags',
+      revisions: 'id, noteId, createdAt',
+      folders: 'id, name, parentId, createdAt',
+    });
   }
 }
 
 export const db = new DevWikiDatabase();
 
-// Seed initial notes if DB is brand new
+// Seed initial notes & sample folders if DB is brand new
 export async function seedInitialNotesIfEmpty() {
   const count = await db.notes.count();
   if (count > 0) return;
 
   const now = Date.now();
 
+  // Create sample folders
+  const docsFolderId = uuidv4();
+  const snippetsFolderId = uuidv4();
+
+  const sampleFolders: FolderDocument[] = [
+    {
+      id: docsFolderId,
+      name: '📖 Documentation',
+      parentId: null,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: snippetsFolderId,
+      name: '⚡ Code Snippets',
+      parentId: null,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+
+  await db.folders.bulkAdd(sampleFolders);
+
   const welcomeNote: NoteDocument = {
     id: uuidv4(),
     title: '🌿 Welcome to Digital Garden',
+    folderId: docsFolderId,
+    tags: ['guide', 'getting-started'],
     content: JSON.stringify({
       type: 'doc',
       content: [
@@ -56,8 +93,8 @@ export async function seedInitialNotesIfEmpty() {
                 {
                   type: 'paragraph',
                   content: [
-                    { type: 'text', marks: [{ type: 'bold' }], text: 'Offline-First: ' },
-                    { type: 'text', text: 'Powered by Dexie.js (IndexedDB). Zero network latency.' },
+                    { type: 'text', marks: [{ type: 'bold' }], text: 'Folder Tree: ' },
+                    { type: 'text', text: 'Organize notes hierarchically into folders & subfolders.' },
                   ],
                 },
               ],
@@ -68,8 +105,10 @@ export async function seedInitialNotesIfEmpty() {
                 {
                   type: 'paragraph',
                   content: [
-                    { type: 'text', marks: [{ type: 'bold' }], text: 'Markdown Shortcuts: ' },
-                    { type: 'text', text: 'Type # for H1, ## for H2, ``` for code blocks, > for blockquotes.' },
+                    { type: 'text', marks: [{ type: 'bold' }], text: 'Slash Commands: ' },
+                    { type: 'text', text: 'Type ' },
+                    { type: 'text', marks: [{ type: 'code' }], text: '/' },
+                    { type: 'text', text: ' on any line to insert Headings, Mermaid diagrams, Callouts, Tables, and Checklists.' },
                   ],
                 },
               ],
@@ -84,22 +123,6 @@ export async function seedInitialNotesIfEmpty() {
                     { type: 'text', text: 'Type ' },
                     { type: 'text', marks: [{ type: 'code' }], text: '[[' },
                     { type: 'text', text: ' anywhere to autocomplete links to other notes.' },
-                  ],
-                },
-              ],
-            },
-            {
-              type: 'listItem',
-              content: [
-                {
-                  type: 'paragraph',
-                  content: [
-                    { type: 'text', marks: [{ type: 'bold' }], text: 'Keyboard Shortcuts: ' },
-                    { type: 'text', text: 'Use ' },
-                    { type: 'text', marks: [{ type: 'code' }], text: 'Cmd/Ctrl + N' },
-                    { type: 'text', text: ' for new note, ' },
-                    { type: 'text', marks: [{ type: 'code' }], text: 'Cmd/Ctrl + \\' },
-                    { type: 'text', text: ' to toggle sidebar.' },
                   ],
                 },
               ],
@@ -121,20 +144,6 @@ export async function seedInitialNotesIfEmpty() {
             },
           ],
         },
-        {
-          type: 'blockquote',
-          content: [
-            {
-              type: 'paragraph',
-              content: [
-                {
-                  type: 'text',
-                  text: '“Your mind is for having ideas, not holding them.” – Start growing your knowledge garden today.',
-                },
-              ],
-            },
-          ],
-        },
       ],
     }),
     createdAt: now - 3600000,
@@ -144,6 +153,8 @@ export async function seedInitialNotesIfEmpty() {
   const codeSnippetNote: NoteDocument = {
     id: uuidv4(),
     title: '⚡ React Performance & Patterns',
+    folderId: snippetsFolderId,
+    tags: ['react', 'snippets', 'frontend'],
     content: JSON.stringify({
       type: 'doc',
       content: [
@@ -157,7 +168,7 @@ export async function seedInitialNotesIfEmpty() {
           content: [
             {
               type: 'text',
-              text: 'A quick cheat sheet of common performance patterns in modern React 18/19 applications.',
+              text: 'A quick cheat sheet of common performance patterns in modern React applications.',
             },
           ],
         },

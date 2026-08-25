@@ -126,10 +126,10 @@ export const MenuBar: React.FC<MenuBarProps> = ({ editor }) => {
   ];
 
   return (
-    <div className="flex items-center flex-wrap gap-0.5 px-6 py-1.5 bg-[#faf8f5] border-b border-[#e7e1d5] text-[#78716c] sticky top-0 z-10 backdrop-blur-md bg-opacity-95">
+    <div className="flex items-center gap-0.5 px-3 sm:px-6 py-1.5 bg-[#faf8f5] border-b border-[#e7e1d5] text-[#78716c] sticky top-0 z-10 backdrop-blur-md bg-opacity-95 overflow-x-auto no-scrollbar whitespace-nowrap shrink-0">
       {items.map((item, index) => {
         if (item.type === 'divider') {
-          return <div key={index} className="w-[1px] h-4 bg-[#ded7ca] mx-1 self-center" />;
+          return <div key={index} className="w-[1px] h-4 bg-[#ded7ca] mx-1 shrink-0 self-center" />;
         }
 
         const Icon = item.icon!;
@@ -142,7 +142,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ editor }) => {
             title={item.title}
             disabled={item.disabled}
             onClick={item.action}
-            className={`p-1.5 rounded text-xs transition-colors flex items-center justify-center cursor-pointer ${
+            className={`p-1.5 rounded text-xs transition-colors flex items-center justify-center shrink-0 cursor-pointer ${
               item.disabled
                 ? 'opacity-30 cursor-not-allowed'
                 : active
@@ -155,7 +155,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ editor }) => {
         );
       })}
 
-      <div className="ml-auto flex items-center gap-2 text-xs text-[#8c827a]">
+      <div className="ml-auto flex items-center gap-2 text-xs text-[#8c827a] shrink-0">
         <button
           type="button"
           onClick={() => editor.chain().focus().insertContent('[[').run()}

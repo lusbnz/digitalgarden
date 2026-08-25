@@ -1,11 +1,14 @@
 import { Extension } from '@tiptap/react';
 import Suggestion, { type SuggestionOptions } from '@tiptap/suggestion';
+import { PluginKey } from '@tiptap/pm/state';
 import { ReactRenderer } from '@tiptap/react';
 import tippy, { type Instance as TippyInstance } from 'tippy.js';
 import { v4 as uuidv4 } from 'uuid';
 import { WikiLinkList, type WikiLinkListRef } from '../components/editor/WikiLinkList';
 import { db } from '../db/database';
 import type { NoteDocument } from '../db/schema';
+
+export const WikiLinkPluginKey = new PluginKey('wikiLinkSuggestion');
 
 export interface WikiLinkOptions {
   suggestion: Omit<SuggestionOptions<NoteDocument>, 'editor'>;
@@ -19,7 +22,7 @@ export const WikiLinkExtension = Extension.create<WikiLinkOptions>({
     return {
       suggestion: {
         char: '[[',
-        pluginKey: undefined,
+        pluginKey: WikiLinkPluginKey,
         items: async ({ query }: { query: string }) => {
           const normalized = query.toLowerCase().trim();
           const allNotes = await db.notes.toArray();

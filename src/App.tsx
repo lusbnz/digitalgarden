@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { seedInitialNotesIfEmpty } from './db/database';
 import {
   useNotes,
@@ -8,6 +8,7 @@ import {
   useDeleteNote,
   useTogglePinNote,
   useDuplicateNote,
+  useSaveRevision,
 } from './db/hooks';
 import { AppLayout } from './components/layout/AppLayout';
 import { Editor } from './components/editor/Editor';
@@ -19,6 +20,7 @@ export function App() {
   const deleteNote = useDeleteNote();
   const togglePinNote = useTogglePinNote();
   const duplicateNote = useDuplicateNote();
+  const saveRevision = useSaveRevision();
 
   const [activeNoteId, setActiveNoteId] = useState<string | null>(() => {
     return localStorage.getItem('digitalgarden:activeNoteId') || localStorage.getItem('devgarden:activeNoteId') || null;
@@ -31,6 +33,19 @@ export function App() {
     );
   });
 
+  // Modal open states
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isSyncOpen, setIsSyncOpen] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isSetLockOpen, setIsSetLockOpen] = useState(false);
+  const [isFocusMode, setIsFocusMode] = useState(false);
+
+  // In-memory unlocked notes session state
+  const [unlockedNotes, setUnlockedNotes] = useState<Record<string, boolean>>({});
+
+  const lastSavedRevisionTimeRef = useRef<Record<string, number>>({});
+
   // Seed sample notes on first run
   useEffect(() => {
     seedInitialNotesIfEmpty();
@@ -41,7 +56,6 @@ export function App() {
     if (!activeNoteId && notes.length > 0) {
       setActiveNoteId(notes[0].id);
     } else if (activeNoteId && notes.length > 0) {
-      // If currently selected note doesn't exist anymore
       const exists = notes.some((n) => n.id === activeNoteId);
       if (!exists) {
         setActiveNoteId(notes[0]?.id ?? null);
@@ -66,18 +80,22 @@ export function App() {
 
   // Create new note
   const handleCreateNote = useCallback(
-    async (initialTitle?: string) => {
+    async (initialTitle?: string, folderId?: string | null, tags?: string[], initialContentJson?: string) => {
       const newNote = await createNote({
         title: initialTitle?.trim() || 'Untitled Note',
-        content: JSON.stringify({
-          type: 'doc',
-          content: [
-            {
-              type: 'paragraph',
-              content: [],
-            },
-          ],
-        }),
+        folderId: folderId || null,
+        tags: tags || [],
+        content:
+          initialContentJson ||
+          JSON.stringify({
+            type: 'doc',
+            content: [
+              {
+                type: 'paragraph',
+                content: [],
+              },
+            ],
+          }),
       });
       handleSelectNote(newNote.id);
     },
@@ -122,12 +140,23 @@ export function App() {
     [deleteNote, activeNoteId, notes, handleSelectNote]
   );
 
-  // Update note content
+  // Update note content with automatic periodic snapshot creation
   const handleSaveContent = useCallback(
     async (id: string, contentJson: string) => {
       await updateNote(id, { content: contentJson });
+
+      // Save revision snapshot max once every 2 minutes per note
+      const now = Date.now();
+      const last = lastSavedRevisionTimeRef.current[id] || 0;
+      if (now - last > 120000) {
+        const current = notes.find((n) => n.id === id);
+        if (current) {
+          await saveRevision({ ...current, content: contentJson });
+          lastSavedRevisionTimeRef.current[id] = now;
+        }
+      }
     },
-    [updateNote]
+    [updateNote, notes, saveRevision]
   );
 
   // Update note title
@@ -138,9 +167,60 @@ export function App() {
     [updateNote]
   );
 
-  // Global Keyboard shortcuts
+  // Rollback note from revision
+  const handleRollbackNote = useCallback(
+    async (content: string, title?: string) => {
+      if (!activeNoteId) return;
+      await updateNote(activeNoteId, {
+        content,
+        ...(title ? { title } : {}),
+      });
+    },
+    [activeNoteId, updateNote]
+  );
+
+  // Unlock note for the current session
+  const handleUnlockNote = useCallback(
+    async (id: string, decryptedContent?: string) => {
+      setUnlockedNotes((prev) => ({ ...prev, [id]: true }));
+      if (decryptedContent) {
+        await updateNote(id, { content: decryptedContent });
+      }
+    },
+    [updateNote]
+  );
+
+  // Lock note immediately
+  const handleLockNow = useCallback((id: string) => {
+    setUnlockedNotes((prev) => ({ ...prev, [id]: false }));
+  }, []);
+
+  // Update lock settings in DB
+  const handleUpdateLock = useCallback(
+    async (noteId: string, isLocked: boolean, passwordHash?: string, newContent?: string) => {
+      await updateNote(noteId, {
+        isLocked,
+        passwordHash: isLocked ? passwordHash : undefined,
+        ...(newContent ? { content: newContent } : {}),
+      });
+      if (isLocked) {
+        setUnlockedNotes((prev) => ({ ...prev, [noteId]: false }));
+      } else {
+        setUnlockedNotes((prev) => ({ ...prev, [noteId]: true }));
+      }
+    },
+    [updateNote]
+  );
+
+  // Global Keyboard shortcuts (Cmd+K, Cmd+N, Cmd+\)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd/Ctrl + K -> Command Palette
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+
       // Cmd/Ctrl + N -> New Note
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') {
         e.preventDefault();
@@ -168,19 +248,40 @@ export function App() {
       onSelectNote={handleSelectNote}
       onCreateNote={handleCreateNote}
       onDeleteNote={handleDeleteNote}
+      onRollbackNote={handleRollbackNote}
+      onUpdateLock={handleUpdateLock}
+      onLockNow={handleLockNow}
       onTogglePin={handleTogglePin}
       onDuplicateNote={handleDuplicateNote}
       isSidebarCollapsed={isSidebarCollapsed}
       onToggleSidebar={handleToggleSidebar}
+      isCommandPaletteOpen={isCommandPaletteOpen}
+      setIsCommandPaletteOpen={setIsCommandPaletteOpen}
+      isImportOpen={isImportOpen}
+      setIsImportOpen={setIsImportOpen}
+      isSyncOpen={isSyncOpen}
+      setIsSyncOpen={setIsSyncOpen}
+      isHistoryOpen={isHistoryOpen}
+      setIsHistoryOpen={setIsHistoryOpen}
+      isSetLockOpen={isSetLockOpen}
+      setIsSetLockOpen={setIsSetLockOpen}
+      isFocusMode={isFocusMode}
     >
       {activeNote && (
         <Editor
-          key={activeNote.id}
+          key={`${activeNote.id}-${activeNote.isLocked && !unlockedNotes[activeNote.id] ? 'locked' : 'unlocked'}`}
           note={activeNote}
+          isUnlocked={!activeNote.isLocked || !!unlockedNotes[activeNote.id]}
+          onUnlockNote={handleUnlockNote}
           onSaveContent={handleSaveContent}
           onUpdateTitle={handleUpdateTitle}
           onDeleteNote={handleDeleteNote}
           onSelectNote={handleSelectNote}
+          onOpenHistory={() => setIsHistoryOpen(true)}
+          onOpenSetLock={() => setIsSetLockOpen(true)}
+          onToggleSidebar={handleToggleSidebar}
+          isFocusMode={isFocusMode}
+          onToggleFocusMode={() => setIsFocusMode((prev) => !prev)}
         />
       )}
     </AppLayout>

@@ -23,6 +23,15 @@
   --color-accent-olive: #657551;
 }
 
+/* Utility to hide scrollbar for horizontal mobile toolbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Custom Scrollbar - Warm minimal */
 ::-webkit-scrollbar {
   width: 6px;
@@ -48,7 +57,40 @@
   min-height: 400px;
   color: #2c2824;
   line-height: 1.75;
-  font-size: 1.05rem;
+  font-size: 1rem;
+}
+
+@media (min-width: 640px) {
+  .ProseMirror {
+    font-size: 1.05rem;
+  }
+}
+
+/* Heading pulse highlight when clicking from Table of Contents */
+.heading-focus-highlight {
+  background-color: rgba(194, 109, 65, 0.18) !important;
+  border-radius: 8px;
+  padding: 0 4px;
+  transition: background-color 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.ProseMirror table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.ProseMirror pre {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .ProseMirror p.is-editor-empty:first-child::before {
@@ -194,6 +236,75 @@ ul[data-type="taskList"] li[data-checked="true"] > div {
   padding-top: 0.6rem;
   padding-bottom: 0.6rem;
   border-radius: 0 0.5rem 0.5rem 0;
+}
+
+/* GitHub / Obsidian Style Callout Boxes */
+.callout {
+  padding: 0.85rem 1.1rem;
+  margin: 1.25rem 0;
+  border-radius: 8px;
+  border-left: 4px solid #78716c;
+  background: #f5f1e8;
+  font-size: 0.95rem;
+}
+
+.callout-title {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.callout-note {
+  border-left-color: #2563eb;
+  background: rgba(37, 99, 235, 0.06);
+  color: #1e3a8a;
+}
+.callout-note .callout-title { color: #1d4ed8; }
+
+.callout-tip {
+  border-left-color: #16a34a;
+  background: rgba(22, 163, 74, 0.06);
+  color: #14532d;
+}
+.callout-tip .callout-title { color: #15803d; }
+
+.callout-warning {
+  border-left-color: #d97706;
+  background: rgba(217, 119, 6, 0.06);
+  color: #78350f;
+}
+.callout-warning .callout-title { color: #b45309; }
+
+.callout-important {
+  border-left-color: #9333ea;
+  background: rgba(147, 51, 234, 0.06);
+  color: #581c87;
+}
+.callout-important .callout-title { color: #7e22ce; }
+
+.callout-caution {
+  border-left-color: #dc2626;
+  background: rgba(220, 38, 38, 0.06);
+  color: #7f1d1d;
+}
+.callout-caution .callout-title { color: #b91c1c; }
+
+/* Prevent Mermaid from polluting document.body with syntax error icons */
+body > svg[id^="dmermaid"],
+body > [id^="mermaid-"],
+body > [id^="dmermaid"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
 }
 
 .ProseMirror code {
