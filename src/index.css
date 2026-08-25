@@ -144,6 +144,43 @@ ul[data-type="taskList"] li[data-checked="true"] > div {
   color: #8c827a;
 }
 
+/* Tables */
+.ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.25rem 0;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #e7e1d5;
+}
+
+.ProseMirror th {
+  background-color: #f5f1e8;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid #e7e1d5;
+  color: #1c1917;
+  font-size: 0.9rem;
+}
+
+.ProseMirror td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid #f0ece3;
+  color: #383430;
+  font-size: 0.9rem;
+}
+
+.ProseMirror tr:last-child td {
+  border-bottom: none;
+}
+
+.ProseMirror hr {
+  border: none;
+  border-top: 1px solid #e7e1d5;
+  margin: 2rem 0;
+}
+
 .ProseMirror blockquote {
   border-left: 3px solid #c26d41;
   padding-left: 1.1rem;
@@ -179,6 +216,9 @@ ul[data-type="taskList"] li[data-checked="true"] > div {
   font-size: 0.9rem;
   line-height: 1.65;
   color: #292524;
+  white-space: pre-wrap;
+  word-break: break-word;
+  tab-size: 2;
 }
 
 .ProseMirror pre code {
@@ -186,6 +226,8 @@ ul[data-type="taskList"] li[data-checked="true"] > div {
   color: inherit;
   padding: 0;
   font-size: inherit;
+  display: block;
+  font-family: inherit;
 }
 
 /* Wiki Link styling - Minimal warm caramel underline */
