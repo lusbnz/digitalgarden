@@ -10,6 +10,7 @@ import {
   FileText,
   LayoutTemplate,
   CornerDownLeft,
+  Columns2,
 } from 'lucide-react';
 
 export interface CommandPaletteProps {
@@ -21,6 +22,8 @@ export interface CommandPaletteProps {
   onOpenImport: () => void;
   onOpenSync: () => void;
   onToggleSidebar: () => void;
+  onToggleSplit?: () => void;
+  isSplitActive?: boolean;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -32,6 +35,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onOpenImport,
   onOpenSync,
   onToggleSidebar,
+  onToggleSplit,
+  isSplitActive = false,
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -122,6 +127,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         onClose();
       },
     },
+    ...(onToggleSplit
+      ? [
+          {
+            id: 'action-split-view',
+            title: isSplitActive
+              ? 'Đóng chế độ xem 2 file (Split View)'
+              : 'Xem 2 file cùng lúc (Split View Trái - Phải) (Cmd+Alt+\\)',
+            category: 'Tác vụ',
+            icon: Columns2,
+            isHighlight: false,
+            run: () => {
+              onToggleSplit();
+              onClose();
+            },
+          },
+        ]
+      : []),
   ];
 
   const filteredNotes = notes.filter((n) =>

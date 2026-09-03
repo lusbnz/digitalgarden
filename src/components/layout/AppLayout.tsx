@@ -13,7 +13,11 @@ interface AppLayoutProps {
   notes: NoteDocument[];
   activeNote: NoteDocument | undefined;
   activeNoteId: string | null;
+  splitNoteId?: string | null;
   onSelectNote: (id: string) => void;
+  onOpenSplitNote?: (id: string) => void;
+  onToggleSplit?: () => void;
+  isSplitActive?: boolean;
   onCreateNote: (initialTitle?: string, folderId?: string | null, tags?: string[], initialContentJson?: string) => void;
   onDeleteNote: (id: string) => void;
   onRollbackNote: (content: string, title?: string) => Promise<void>;
@@ -41,7 +45,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   notes,
   activeNote,
   activeNoteId,
+  splitNoteId,
   onSelectNote,
+  onOpenSplitNote,
+  onToggleSplit,
+  isSplitActive = false,
   onCreateNote,
   onDeleteNote,
   onRollbackNote,
@@ -106,7 +114,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           <Sidebar
             notes={notes}
             activeNoteId={activeNoteId}
+            splitNoteId={splitNoteId}
             onSelectNote={handleSelectNoteWithMobileClose}
+            onOpenSplitNote={onOpenSplitNote}
             onCreateNote={onCreateNote}
             onDeleteNote={onDeleteNote}
             onTogglePin={onTogglePin}
@@ -181,6 +191,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
         onOpenImport={() => setIsImportOpen(true)}
         onOpenSync={() => setIsSyncOpen(true)}
         onToggleSidebar={onToggleSidebar}
+        onToggleSplit={onToggleSplit}
+        isSplitActive={isSplitActive}
       />
 
       <ImportModal

@@ -19,7 +19,9 @@ interface FolderTreeProps {
   folders: FolderDocument[];
   notes: NoteDocument[];
   activeNoteId: string | null;
+  splitNoteId?: string | null;
   onSelectNote: (id: string) => void;
+  onOpenSplitNote?: (id: string, e: React.MouseEvent) => void;
   onCreateNote: (initialTitle?: string, folderId?: string | null) => void;
   onDeleteNote: (id: string, e: React.MouseEvent) => void;
   onTogglePin?: (id: string, currentPinned?: boolean, e?: React.MouseEvent) => void;
@@ -33,7 +35,9 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
   folders,
   notes,
   activeNoteId,
+  splitNoteId,
   onSelectNote,
+  onOpenSplitNote,
   onCreateNote,
   onDeleteNote,
   onTogglePin,
@@ -252,7 +256,9 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
                       key={note.id}
                       note={note}
                       isActive={note.id === activeNoteId}
+                      isSplitActive={note.id === splitNoteId}
                       onSelect={onSelectNote}
+                      onOpenSplit={onOpenSplitNote}
                       onDelete={(id, e) => {
                         e.stopPropagation();
                         onDeleteNote(id, e);
@@ -306,7 +312,9 @@ export const FolderTree: React.FC<FolderTreeProps> = ({
             key={note.id}
             note={note}
             isActive={note.id === activeNoteId}
+            isSplitActive={note.id === splitNoteId}
             onSelect={onSelectNote}
+            onOpenSplit={onOpenSplitNote}
             onDelete={(id, e) => {
               e.stopPropagation();
               onDeleteNote(id, e);

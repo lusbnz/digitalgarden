@@ -33,7 +33,9 @@ import {
 interface SidebarProps {
   notes: NoteDocument[];
   activeNoteId: string | null;
+  splitNoteId?: string | null;
   onSelectNote: (id: string) => void;
+  onOpenSplitNote?: (id: string) => void;
   onCreateNote: (initialTitle?: string, folderId?: string | null, tags?: string[], initialContentJson?: string) => void;
   onDeleteNote: (id: string) => void;
   onTogglePin?: (id: string, currentPinned?: boolean, e?: React.MouseEvent) => void;
@@ -52,7 +54,9 @@ type ViewMode = 'tree' | 'flat';
 export const Sidebar: React.FC<SidebarProps> = ({
   notes,
   activeNoteId,
+  splitNoteId,
   onSelectNote,
+  onOpenSplitNote,
   onCreateNote,
   onDeleteNote,
   onTogglePin,
@@ -381,7 +385,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={note.id}
                 note={note}
                 isActive={note.id === activeNoteId}
+                isSplitActive={note.id === splitNoteId}
                 onSelect={onSelectNote}
+                onOpenSplit={onOpenSplitNote ? () => onOpenSplitNote(note.id) : undefined}
                 onDelete={handleDelete}
                 onTogglePin={onTogglePin}
                 onDuplicate={onDuplicateNote}
@@ -419,7 +425,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             folders={folders}
             notes={notes}
             activeNoteId={activeNoteId}
+            splitNoteId={splitNoteId}
             onSelectNote={onSelectNote}
+            onOpenSplitNote={onOpenSplitNote ? (id) => onOpenSplitNote(id) : undefined}
             onCreateNote={(_title, folderId) => {
               setTargetFolderIdForNewNote(folderId || null);
               setIsCreateModalOpen(true);

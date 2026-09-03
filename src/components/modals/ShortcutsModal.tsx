@@ -28,6 +28,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({
       items: [
         { key: '⌘ + N', desc: 'Create new note' },
         { key: '⌘ + \\', desc: 'Toggle sidebar' },
+        { key: '⌘ + ⌥ + \\', desc: 'Toggle Split View (2 files)' },
         { key: '⌘ + /', desc: 'Open shortcuts guide' },
         { key: 'Esc', desc: 'Close dialogs / popovers' },
       ],

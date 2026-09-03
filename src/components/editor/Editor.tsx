@@ -84,6 +84,12 @@ interface EditorProps {
   onToggleSidebar?: () => void;
   isFocusMode?: boolean;
   onToggleFocusMode?: () => void;
+  isSplitActive?: boolean;
+  panePosition?: 'left' | 'right';
+  isActivePane?: boolean;
+  onFocusPane?: () => void;
+  onToggleSplit?: () => void;
+  onCloseSplit?: () => void;
 }
 
 export const Editor: React.FC<EditorProps> = ({
@@ -99,9 +105,16 @@ export const Editor: React.FC<EditorProps> = ({
   onToggleSidebar,
   isFocusMode = false,
   onToggleFocusMode,
+  isSplitActive = false,
+  panePosition,
+  isActivePane = false,
+  onFocusPane,
+  onToggleSplit,
+  onCloseSplit,
 }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [contentWidth, setContentWidth] = useState<EditorWidth>(() => {
+    if (isSplitActive) return 'full';
     return (localStorage.getItem('digitalgarden:contentWidth') as EditorWidth) || 'wide';
   });
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -292,7 +305,14 @@ export const Editor: React.FC<EditorProps> = ({
   }
 
   return (
-    <div className={`flex-1 flex flex-col h-full overflow-hidden bg-[#faf8f5] relative ${isFocusMode ? 'z-50' : ''}`}>
+    <div
+      onClick={onFocusPane}
+      className={`flex-1 flex flex-col h-full overflow-hidden bg-[#faf8f5] relative transition-all duration-150 ${
+        isFocusMode ? 'z-50' : ''
+      } ${
+        isSplitActive && isActivePane ? 'ring-2 ring-[#ad5a2d]/30 ring-inset' : ''
+      }`}
+    >
       {/* Floating Exit Button in Focus Mode */}
       {isFocusMode && (
         <div className="absolute top-4 right-4 z-50 animate-in fade-in duration-200">
@@ -323,6 +343,11 @@ export const Editor: React.FC<EditorProps> = ({
             onToggleTOC={() => setIsTOCOpen((prev) => !prev)}
             isFocusMode={isFocusMode}
             onToggleFocusMode={onToggleFocusMode || (() => {})}
+            isSplitActive={isSplitActive}
+            panePosition={panePosition}
+            isActivePane={isActivePane}
+            onToggleSplit={onToggleSplit}
+            onCloseSplit={onCloseSplit}
           />
           <MenuBar editor={editor} />
         </>

@@ -22,6 +22,7 @@ import {
   Sparkles,
   Plus,
   X,
+  Columns2,
 } from 'lucide-react';
 
 export type EditorWidth = 'standard' | 'wide' | 'full';
@@ -40,6 +41,11 @@ interface EditorHeaderProps {
   onToggleTOC: () => void;
   isFocusMode: boolean;
   onToggleFocusMode: () => void;
+  isSplitActive?: boolean;
+  panePosition?: 'left' | 'right';
+  isActivePane?: boolean;
+  onToggleSplit?: () => void;
+  onCloseSplit?: () => void;
 }
 
 export const EditorHeader: React.FC<EditorHeaderProps> = ({
@@ -56,6 +62,11 @@ export const EditorHeader: React.FC<EditorHeaderProps> = ({
   onToggleTOC,
   isFocusMode,
   onToggleFocusMode,
+  isSplitActive = false,
+  panePosition,
+  isActivePane = false,
+  onToggleSplit,
+  onCloseSplit,
 }) => {
   const [title, setTitle] = useState(note.title);
   const [showFolderMenu, setShowFolderMenu] = useState(false);
@@ -125,6 +136,22 @@ export const EditorHeader: React.FC<EditorHeaderProps> = ({
               >
                 <Menu className="w-4 h-4" />
               </button>
+            )}
+
+            {/* Split View Pane Badge */}
+            {isSplitActive && (
+              <div
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                  isActivePane
+                    ? 'bg-[#c26d41] text-white border-[#c26d41] shadow-2xs'
+                    : 'bg-[#ede7dc] text-[#78716c] border-[#ded7ca]'
+                }`}
+                title={isActivePane ? 'Pane đang chọn (Active)' : 'Click để chọn pane này'}
+              >
+                <Columns2 className="w-3 h-3" />
+                <span>{panePosition === 'left' ? 'Khung Trái' : 'Khung Phải'}</span>
+                {isActivePane && <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />}
+              </div>
             )}
 
             <div
@@ -292,6 +319,26 @@ export const EditorHeader: React.FC<EditorHeaderProps> = ({
               </button>
             </div>
 
+            {/* Split View Toggle */}
+            {onToggleSplit && (
+              <button
+                type="button"
+                onClick={onToggleSplit}
+                className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                  isSplitActive
+                    ? 'bg-[#2c2824] border-[#2c2824] text-[#e5a982] hover:bg-[#44403c]'
+                    : 'bg-[#eae4d8] border-[#ded7ca] text-[#78716c] hover:text-[#1c1917]'
+                }`}
+                title={
+                  isSplitActive
+                    ? 'Đóng chế độ xem 2 file (Split View)'
+                    : 'Mở xem 2 file cùng lúc (Split View: Trái - Phải - ⌘⌥\\)'
+                }
+              >
+                <Columns2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+
             {/* Table of Contents Toggle */}
             <button
               type="button"
@@ -346,6 +393,18 @@ export const EditorHeader: React.FC<EditorHeaderProps> = ({
 
             {/* Export Dropdown Menu */}
             <ExportMenu note={note} />
+
+            {/* Close Split View Button on Right Pane */}
+            {onCloseSplit && (
+              <button
+                type="button"
+                onClick={onCloseSplit}
+                className="p-1.5 rounded-lg border border-[#ded7ca] bg-[#eae4d8] text-[#78716c] hover:text-[#991b1b] hover:bg-[#fee2e2] transition-colors cursor-pointer"
+                title="Đóng khung này"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
 
             <div className="h-4 w-[1px] bg-[#ded7ca] mx-0.5" />
 

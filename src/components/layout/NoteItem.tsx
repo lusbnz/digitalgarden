@@ -1,12 +1,14 @@
 import React from 'react';
 import type { NoteDocument } from '../../db/schema';
 import { formatRelativeTime, extractPlainText } from '../../lib/utils';
-import { FileCode, FileText, Trash2, Pin, Copy, Lock } from 'lucide-react';
+import { FileCode, FileText, Trash2, Pin, Copy, Lock, Columns2 } from 'lucide-react';
 
 interface NoteItemProps {
   note: NoteDocument;
   isActive: boolean;
+  isSplitActive?: boolean;
   onSelect: (id: string) => void;
+  onOpenSplit?: (id: string, e: React.MouseEvent) => void;
   onDelete: (id: string, e: React.MouseEvent) => void;
   onTogglePin?: (id: string, currentPinned?: boolean, e?: React.MouseEvent) => void;
   onDuplicate?: (id: string, e: React.MouseEvent) => void;
@@ -15,7 +17,9 @@ interface NoteItemProps {
 export const NoteItem: React.FC<NoteItemProps> = ({
   note,
   isActive,
+  isSplitActive = false,
   onSelect,
+  onOpenSplit,
   onDelete,
   onTogglePin,
   onDuplicate,
@@ -42,12 +46,17 @@ export const NoteItem: React.FC<NoteItemProps> = ({
       className={`group relative flex flex-col px-3 py-2 rounded-lg text-sm transition-all duration-150 cursor-grab active:cursor-grabbing select-none mb-1 ${
         isActive
           ? 'bg-[#ded7c9] text-[#1c1917] font-medium shadow-xs border border-[#cfc6b5]'
+          : isSplitActive
+          ? 'bg-[#ede7dc] text-[#1c1917] font-medium border border-[#ded7ca]'
           : 'text-[#57534e] hover:bg-[#eae4d8] hover:text-[#1c1917] border border-transparent'
       }`}
     >
-      {/* Active Left Indicator Pill */}
+      {/* Active Indicator Pills */}
       {isActive && (
         <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#c26d41] rounded-r-full" />
+      )}
+      {!isActive && isSplitActive && (
+        <span className="absolute left-0 top-2 bottom-2 w-1 bg-[#8c827a] rounded-r-full" />
       )}
 
       {/* Top Row: Icon + Title + Action buttons */}
@@ -78,6 +87,20 @@ export const NoteItem: React.FC<NoteItemProps> = ({
 
         {/* Action icons */}
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          {onOpenSplit && (
+            <button
+              type="button"
+              title="Mở ở khung bên phải (Split View)"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenSplit(note.id, e);
+              }}
+              className="p-1 text-[#8c827a] hover:text-[#ad5a2d] hover:bg-[#ded7c9] rounded transition-colors"
+            >
+              <Columns2 className="w-3 h-3" />
+            </button>
+          )}
+
           {onTogglePin && (
             <button
               type="button"
